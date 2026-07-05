@@ -626,7 +626,7 @@ local function AnchorRichName(frame)
         else
             name:SetPoint("LEFT", health, "LEFT", 7, 7)
         end
-        name:SetPoint("RIGHT", frame.levelText, "LEFT", -4, 0)
+        name:SetPoint("RIGHT", frame.nameRightAnchor or frame.levelText, "LEFT", -4, 0)
         FitNameToWidth(frame)   -- la largeur dispo a change : re-ajuste la taille
     else
         if hasIcon then
@@ -646,17 +646,22 @@ Elements.AnchorRichName = AnchorRichName
 -- restent inchangees). Les couleurs sont posees une fois a la construction.
 -- frame.stackedText memorise le mode (auto-fit du nom dans UpdateName).
 --
---   "stacked" (maquette v3) : nom pleine largeur en haut + niveau a droite ;
---                             pourcentage (gauche) et PV (droite) sur la ligne du bas.
---   "classic" (historique)  : nom+niveau a gauche, pourcentage centre, PV a droite.
--- modeOverride (optionnel) : force "classic"/"stacked" sans toucher au reglage
--- global (utilise par les cartes d'apercu de /mf config qui montrent les DEUX
+--   "stacked" (maquette v3)  : nom pleine largeur en haut + niveau a droite ;
+--                              pourcentage (gauche) et PV (droite) sur la ligne du bas.
+--   "stackedswap"            : comme "stacked" mais niveau et pourcentage echanges —
+--                              pourcentage haut-droite (au-dessus des PV), niveau
+--                              bas-gauche (sous le nom). Chacun garde sa taille.
+--   "classic" (historique)   : nom+niveau a gauche, pourcentage centre, PV a droite.
+-- modeOverride (optionnel) : force une disposition sans toucher au reglage
+-- global (utilise par les cartes d'apercu de /mf config qui montrent les
 -- dispositions cote a cote). Absent => suit ns.config.textLayout.
 function Elements.LayoutRichText(frame, modeOverride)
     if not frame.richText then return end
     local cfg = frame.config
     local fontSize = cfg.fontSize or 11
-    local stacked = ((modeOverride or ns.config.textLayout) == "stacked")
+    local mode = modeOverride or ns.config.textLayout
+    local swapped = (mode == "stackedswap")
+    local stacked = swapped or (mode == "stacked")
     frame.stackedText = stacked
 
     local name, level = frame.nameText, frame.levelText
@@ -674,12 +679,18 @@ function Elements.LayoutRichText(frame, modeOverride)
         local pad, row = 7, 7
         -- Taille des PV bas-droite : un cran sous le nom/% (suit cfg.fontSize).
         local hpSize = math.max(9, fontSize - 2)
-        -- Niveau : haut-droite, petit (9px, ffdf9b)
+        -- Variante "stackedswap" : niveau et pourcentage echangent leurs PLACES
+        -- (pourcentage haut-droite au-dessus des PV, niveau bas-gauche sous le nom)
+        -- mais chacun garde sa taille (niveau 9px or, pourcentage 12px).
+        local topRight = swapped and pct   or level   -- voisin droit du nom
+        local botLeft  = swapped and level or pct     -- ligne du bas, a gauche
         ns.ApplyFont(level, 9, "OUTLINE")
-        level:SetJustifyH("RIGHT")
-        level:SetPoint("RIGHT", health, "RIGHT", -pad, row)
-        -- Nom : ligne du haut, de la gauche jusqu'a la gauche du niveau (ellipsis ou
-        -- auto-fit via FitNameToWidth). Deux ancres horizontales => largeur implicite.
+        ns.ApplyFont(pct, 12, "OUTLINE")
+        topRight:SetJustifyH("RIGHT")
+        topRight:SetPoint("RIGHT", health, "RIGHT", -pad, row)
+        -- Nom : ligne du haut, de la gauche jusqu'a la gauche du voisin droit
+        -- (ellipsis ou auto-fit via FitNameToWidth). Deux ancres horizontales =>
+        -- largeur implicite.
         ns.ApplyFont(name, fontSize, "OUTLINE")
         name:SetJustifyH("LEFT")
         -- Icone de classification a gauche du nom (bord gauche de la ligne du haut).
@@ -687,13 +698,14 @@ function Elements.LayoutRichText(frame, modeOverride)
             frame.classIcon:ClearAllPoints()
             frame.classIcon:SetPoint("LEFT", health, "LEFT", pad, row)
         end
-        -- Ancres du nom (LEFT selon icone visible, RIGHT avant le niveau) : centralise
-        -- dans AnchorRichName pour rester coherent avec UpdateClassification.
+        -- Ancres du nom (LEFT selon icone visible, RIGHT avant le voisin droit) :
+        -- centralise dans AnchorRichName pour rester coherent avec
+        -- UpdateClassification, qui a besoin de connaitre le voisin via la frame.
+        frame.nameRightAnchor = topRight
         AnchorRichName(frame)
-        -- Pourcentage : bas-gauche (12px, maquette)
-        ns.ApplyFont(pct, 12, "OUTLINE")
-        pct:SetJustifyH("LEFT")
-        pct:SetPoint("LEFT", health, "LEFT", pad, -row)
+        -- Ligne du bas, a gauche : pourcentage ("stacked") ou niveau ("stackedswap")
+        botLeft:SetJustifyH("LEFT")
+        botLeft:SetPoint("LEFT", health, "LEFT", pad, -row)
         -- PV : bas-droite, "actuel" suivi de "/ max" cote a cote
         ns.ApplyFont(hpmax, hpSize, "OUTLINE")
         hpmax:SetJustifyH("RIGHT")

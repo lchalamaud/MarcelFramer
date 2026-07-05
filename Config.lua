@@ -137,6 +137,9 @@ ns.config = {
     --               (gauche) et PV (droite) sur la ligne du bas (maquette v3). Le nom
     --               retrecit automatiquement (filet de securite, 11 -> 7px) au lieu
     --               d'etre tronque s'il deborde.
+    --   "stackedswap" = comme "stacked" mais niveau et pourcentage echanges :
+    --               pourcentage en haut a droite (au-dessus des PV actuel/max),
+    --               niveau en bas a gauche (sous le nom).
     -- Reglage GLOBAL (s'applique aux 3 cadres riches). Modifiable a chaud via
     -- /mf config (onglet "Affichage"), sauvegarde dans MarcelFramerDB.textLayout.
     textLayout = "stacked",

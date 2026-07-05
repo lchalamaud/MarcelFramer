@@ -278,13 +278,14 @@ end
 -- ----------------------------------------------------------------------------
 --  Disposition des textes (player/target/focus) : preference globale + bascule live
 -- ----------------------------------------------------------------------------
--- Bascule a chaud la disposition des textes : "classic" ou "stacked". Re-ancre les
+-- Bascule a chaud la disposition des textes : "classic", "stacked" ou
+-- "stackedswap" (empilee, niveau et pourcentage echanges). Re-ancre les
 -- FontStrings des cadres riches (LayoutRichText) puis rafraichit le contenu. Les
 -- FontStrings ne sont pas proteges : pas de restriction de combat. Une passe
 -- differee (C_Timer) relance UpdateName une fois la mise en page resolue, pour que
 -- l'auto-fit du nom (disposition empilee) dispose de la largeur reelle.
 function ns:SetTextLayout(mode)
-    mode = (mode == "stacked") and "stacked" or "classic"
+    mode = (mode == "stacked" or mode == "stackedswap") and mode or "classic"
     ns.config.textLayout = mode
     MarcelFramerDB.textLayout = mode
 

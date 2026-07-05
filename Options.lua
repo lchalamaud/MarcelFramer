@@ -1068,7 +1068,7 @@ end
 -- ============================================================================
 --  Section AFFICHAGE (onglet "Affichage") : disposition des textes des cadres
 --  riches (player / target / focus). Reglage GLOBAL, applique a chaud via
---  ns:SetTextLayout. Au lieu d'un menu, on montre les DEUX dispositions sous forme
+--  ns:SetTextLayout. Au lieu d'un menu, on montre les dispositions sous forme
 --  de mini-cadres d'apercu CLIQUABLES (rendus avec les vraies briques d'Elements,
 --  donc fideles). Un clic selectionne la disposition ; la carte active a un liseré
 --  doré.
@@ -1158,7 +1158,8 @@ local function buildLayoutCard(panel, mode, label, anchorY)
 end
 
 refreshDisplayPanel = function()
-    local mode = (ns.config.textLayout == "stacked") and "stacked" or "classic"
+    local mode = ns.config.textLayout
+    if mode ~= "stacked" and mode ~= "stackedswap" then mode = "classic" end
     for _, card in ipairs(displayState.cards) do
         card.selected = (card.mode == mode)
         setCardBorder(card, card.selected and "selected" or "idle")
@@ -1177,8 +1178,9 @@ local function buildDisplayPanel(panel)
     intro:SetText("Cliquez sur la disposition souhaitee (cadres Joueur / Cible / Focalisation). "
         .. "Apercu live, applique immediatement.")
 
-    buildLayoutCard(panel, "classic", "Classique", -70)
-    buildLayoutCard(panel, "stacked", "Empilee",   -174)
+    buildLayoutCard(panel, "classic",     "Classique",        -70)
+    buildLayoutCard(panel, "stacked",     "Empilee",          -174)
+    buildLayoutCard(panel, "stackedswap", "Empilee inversee", -278)
 
     refreshDisplayPanel()
 end
