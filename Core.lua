@@ -526,6 +526,22 @@ end
 -- ----------------------------------------------------------------------------
 --  Commandes slash
 -- ----------------------------------------------------------------------------
+local function MF_PrintHelp()
+    MF_Print("commandes disponibles :")
+    local lines = {
+        { "/mf config",   "ouvre la fenêtre d'options (couleurs, auras)" },
+        { "/mf unlock",   "déverrouille les cadres (déplacement à la souris)" },
+        { "/mf lock",     "verrouille les cadres et sauvegarde les positions" },
+        { "/mf reset",    "réinitialise les positions par défaut" },
+        { "/mf auratest", "active/désactive l'aperçu des auras de test" },
+        { "/mf help",     "affiche cette aide" },
+    }
+    for _, line in ipairs(lines) do
+        DEFAULT_CHAT_FRAME:AddMessage(("  |cffffff00%s|r — %s"):format(line[1], line[2]))
+    end
+    DEFAULT_CHAT_FRAME:AddMessage("  |cff888888/marcelframer fonctionne aussi.|r")
+end
+
 SLASH_MARCELFRAMER1 = "/marcelframer"
 SLASH_MARCELFRAMER2 = "/mf"
 SlashCmdList["MARCELFRAMER"] = function(msg)
@@ -541,7 +557,8 @@ SlashCmdList["MARCELFRAMER"] = function(msg)
     elseif msg == "auratest" or msg == "testauras" then
         ns:AuraTest()
     else
-        MF_Print("commandes : |cffffff00/mf config|r (couleurs), |cffffff00/mf unlock|r, |cffffff00/mf lock|r, |cffffff00/mf reset|r, |cffffff00/mf auratest|r")
+        -- "help", "aide", "" ou toute commande inconnue : afficher l'aide
+        MF_PrintHelp()
     end
 end
 
