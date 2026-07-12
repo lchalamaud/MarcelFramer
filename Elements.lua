@@ -1433,11 +1433,21 @@ function Elements.UpdateName(frame)
     if not frame.nameText then return end
     local cfg = frame.config
 
+    -- Marqueur AFK : suffixe " (AFK)" apres le nom + nom grise, pour reperer les
+    -- joueurs absents d'un coup d'oeil. Rafraichi via PLAYER_FLAGS_CHANGED.
+    local afk = UnitIsAFK(unit)
+
     if frame.richText then
-        -- Maquette : nom blanc, niveau dans une zone separee (or, ou couleur de
-        -- difficulte si cfg.levelDifficultyColor).
-        frame.nameText:SetText(UnitName(unit) or "")
-        frame.nameText:SetTextColor(1, 1, 1)
+        -- Maquette : nom blanc (grise si AFK), niveau dans une zone separee (or,
+        -- ou couleur de difficulte si cfg.levelDifficultyColor).
+        local nameStr = UnitName(unit) or ""
+        if afk then nameStr = nameStr .. " (AFK)" end
+        frame.nameText:SetText(nameStr)
+        if afk then
+            frame.nameText:SetTextColor(0.6, 0.6, 0.6)
+        else
+            frame.nameText:SetTextColor(1, 1, 1)
+        end
         if frame.levelText then
             if cfg.showLevel then
                 local lvl = UnitLevel(unit)
@@ -1472,9 +1482,11 @@ function Elements.UpdateName(frame)
             prefix = lvlStr .. " "
         end
     end
+    if afk then nameStr = nameStr .. " (AFK)" end
     frame.nameText:SetText(prefix .. nameStr)
     local r, g, b = Elements.GetClassColors(unit, cfg)
     if not r then r, g, b = Elements.GetUnitColor(unit, cfg) end
+    if afk then r, g, b = 0.6, 0.6, 0.6 end
     frame.nameText:SetTextColor(r, g, b)
 end
 
@@ -1712,6 +1724,8 @@ local UNIT_EVENTS = {
     "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER",
     "UNIT_AURA", "UNIT_NAME_UPDATE", "UNIT_LEVEL",
     "UNIT_FLAGS", "UNIT_CLASSIFICATION_CHANGED",
+    -- passage AFK/DND d'un joueur (UNIT_FLAGS ne le signale pas de facon fiable)
+    "PLAYER_FLAGS_CHANGED",
 }
 
 function Elements.RegisterUnitEvents(frame)
@@ -1734,7 +1748,8 @@ function Elements.OnEvent(self, event, arg1)
         Elements.UpdateHealth(self)
     elseif event == "UNIT_AURA" then
         Elements.UpdateAuras(self)
-    elseif event == "UNIT_NAME_UPDATE" or event == "UNIT_LEVEL" then
+    elseif event == "UNIT_NAME_UPDATE" or event == "UNIT_LEVEL"
+        or event == "PLAYER_FLAGS_CHANGED" then
         Elements.UpdateName(self)
     elseif event == "UNIT_FLAGS" then
         Elements.UpdateCombat(self)
